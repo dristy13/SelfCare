@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Self Care Magazine</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --pink-bg: #fce4ec;
+        --dark-pink: #c2185b;
+        --soft-text: #4a4a4a;
+        --paper: #fff;
+        --border-color: #f8bbd0;
+        --overlay-bg: rgba(0, 0, 0, 0.5);
+      }
+
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: #ffebee;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-family: "Montserrat", sans-serif;
+        color: var(--soft-text);
+        overflow: hidden;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      /* BOOK STRUCTURE */
+      .book {
+        position: relative;
+        width: 400px;
+        height: 600px;
+        perspective: 1500px;
+        cursor: pointer;
+        transition: transform 0.5s ease-in-out;
+      }
+
+      .paper {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        top: 0;
+        left: 0;
+        transform-origin: left;
+        transition: transform 1s cubic-bezier(0.645, 0.045, 0.355, 1);
+        transform-style: preserve-3d;
+        z-index: 1;
+      }
+
+      .front,
+      .back {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        top: 0;
+        left: 0;
+        background: white;
+        box-shadow: 2px 2px 15px rgba(0, 0, 0, 0.08);
+        backface-visibility: hidden;
+        padding: 35px;
+        box-sizing: border-box;
+        border-radius: 4px;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        overflow: hidden;
+      }
+
+      .front {
+        z-index: 2;
+        border-right: 1px solid #eee;
+      }
+
+      .back {
+        z-index: 1;
+        transform: rotateY(180deg);
+        background-color: #fffbfd;
+        border-left: 1px solid #eee;
+      }
+
+      /* HOVER EFFECT */
+      .front:hover,
+      .back:hover {
+        background-color: #fffcfd;
+      }
+
+      /* FLIP LOGIC */
+      .paper.flipped {
+        transform: rotateY(-180deg);
+        z-index: 0;
+      }
+
+      /* TYPOGRAPHY */
+      h1 {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 3.2rem;
+        color: var(--dark-pink);
+        margin: 15px 0;
+        line-height: 1;
+      }
+      h2 {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 1.8rem;
+        color: var(--dark-pink);
+        border-bottom: 2px solid var(--pink-bg);
+        padding-bottom: 5px;
+        margin-bottom: 15px;
+        margin-top: 0;
+      }
+      h3 {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 1.2rem;
+        color: var(--dark-pink);
+        margin: 15px 0 5px 0;
+        text-transform: uppercase;
+      }
+      p {
+        font-size: 0.85rem;
+        line-height: 1.5;
+        margin: 0 0 10px 0;
+      }
+
+      /* IMAGE FRAME STYLING */
+      .media-frame {
+        width: 100%;
+        background: #fce4ec;
+        margin-bottom: 15px;
+        border-radius: 4px;
+        overflow: hidden;
+        flex-shrink: 0;
+        position: relative;
+      }
+      .media-frame img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        border: none;
+      }
+
+      /* ELEMENTS */
+      .clean-list {
+        padding: 0;
+        list-style: none;
+        margin: 0;
+      }
+      .clean-list li {
+        margin-bottom: 8px;
+        font-size: 0.85rem;
+        display: flex;
+        align-items: flex-start;
+      }
+      .clean-list li::before {
+        content: "•";
+        color: var(--dark-pink);
+        margin-right: 8px;
+        font-weight: bold;
+      }
+
+      .highlight-box {
+        background: #fff0f6;
+        border-left: 4px solid var(--dark-pink);
+        padding: 12px;
+        border-radius: 0 4px 4px 0;
+        margin: 10px 0;
+        font-size: 0.8rem;
+      }
+
+      .schedule-row {
+        display: flex;
+        margin-bottom: 8px;
+        border-bottom: 1px dashed var(--border-color);
+        padding-bottom: 4px;
+        align-items: center;
+      }
+      .time {
+        width: 65px;
+        font-weight: 600;
+        font-size: 0.75rem;
+        color: var(--dark-pink);
+      }
+      .task {
+        flex: 1;
+        font-size: 0.75rem;
+      }
+
+      /* --- TODO LIST STYLES --- */
+      .todo-wrapper {
+        background: white;
+        border: 2px solid var(--pink-bg);
+        border-radius: 8px;
+        padding: 15px;
+        margin-top: auto;
+        margin-bottom: 20px;
+        width: 100%;
+        box-sizing: border-box;
+        box-shadow: 0 4px 10px rgba(194, 24, 91, 0.1);
+      }
+
+      .input-group {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+
+      #todoInput {
+        flex: 1;
+        border: none;
+        border-bottom: 2px solid var(--pink-bg);
+        font-family: "Montserrat", sans-serif;
+        padding: 5px;
+        outline: none;
+        font-size: 0.9rem;
+      }
+      #todoInput:focus {
+        border-bottom-color: var(--dark-pink);
+      }
+
+      .add-btn {
+        background: var(--dark-pink);
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        cursor: pointer;
+        font-weight: bold;
+        font-size: 1.2rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding-bottom: 3px;
+        transition: transform 0.2s;
+      }
+      .add-btn:hover {
+        transform: scale(1.1);
+      }
+
+      .todo-items {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        max-height: 150px;
+        overflow-y: auto;
+      }
+      .todo-items::-webkit-scrollbar {
+        width: 5px;
+      }
+      .todo-items::-webkit-scrollbar-thumb {
+        background: var(--pink-bg);
+        border-radius: 5px;
+      }
+
+      .todo-item {
+        display: flex;
+        align-items: center;
+        padding: 8px 0;
+        border-bottom: 1px dashed #eee;
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+      .todo-item:hover {
+        background-color: #fffdfd;
+      }
+
+      .todo-item input[type="checkbox"] {
+        margin-right: 10px;
+        accent-color: var(--dark-pink);
+        cursor: pointer;
+      }
+
+      .todo-item.completed span {
+        text-decoration: line-through;
+        color: #ccc;
+      }
+
+      .todo-item button.delete-btn {
+        margin-left: auto;
+        background: none;
+        border: none;
+        color: #ccc;
+        cursor: pointer;
+        font-size: 1rem;
+      }
+      .todo-item button.delete-btn:hover {
+        color: var(--dark-pink);
+      }
+
+      /* --- POPUP MODAL --- */
+      .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: rgba(255, 235, 238, 0.6);
+        backdrop-filter: blur(4px);
+        z-index: 1000;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s ease;
+      }
+
+      .modal-overlay.active {
+        opacity: 1;
+        pointer-events: all;
+      }
+
+      .modal-content {
+        background: white;
+        padding: 30px;
+        border-radius: 12px;
+        text-align: center;
+        box-shadow: 0 10px 30px rgba(194, 24, 91, 0.2);
+        border: 2px solid var(--pink-bg);
+        transform: scale(0.8);
+        transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        max-width: 300px;
+      }
+
+      .modal-overlay.active .modal-content {
+        transform: scale(1);
+      }
+
+      .modal-btn {
+        background: var(--dark-pink);
+        color: white;
+        border: none;
+        padding: 10px 25px;
+        border-radius: 25px;
+        font-family: "Montserrat", sans-serif;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 20px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      }
+      .modal-btn:hover {
+        background: #ad1457;
+      }
+
+      /* Z-INDEX */
+      #p1 {
+        z-index: 5;
+      }
+      #p2 {
+        z-index: 4;
+      }
+      #p3 {
+        z-index: 3;
+      }
+      #p4 {
+        z-index: 2;
+      }
+
+      /* --- RESPONSIVE --- */
+      @media (max-width: 850px) {
+        .book {
+          width: 320px;
+          height: 500px;
+        }
+        .media-frame {
+          max-height: 160px;
+        }
+        .front,
+        .back {
+          padding: 25px;
+        }
+        h1 {
+          font-size: 2.5rem;
+        }
+        h2 {
+          font-size: 1.5rem;
+        }
+        .todo-wrapper {
+          padding: 10px;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .book {
+          width: 280px;
+          height: 540px;
+        }
+        .front,
+        .back {
+          padding: 15px;
+        }
+        h1 {
+          font-size: 2rem;
+        }
+        h2 {
+          font-size: 1.3rem;
+          margin-bottom: 8px;
+        }
+        p {
+          font-size: 0.75rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="modal-overlay" id="todoPopup">
+      <div class="modal-content">
+        <h2 style="border: none; font-size: 1.5rem">✨ Intentions</h2>
+        <p style="font-size: 0.9rem">A goal without a plan is just a wish.</p>
+        <p style="font-size: 0.9rem">
+          Take a moment to write down 3 things you want to achieve today.
+        </p>
+        <button class="modal-btn" onclick="closePopup()">I'm Ready!</button>
+      </div>
+    </div>
+
+    <div class="book" id="book">
+      <div class="paper" id="p1">
+        <div
+          class="front"
+          onclick="goNext()"
+          style="
+            text-align: center;
+            justify-content: center;
+            border: 12px solid var(--pink-bg);
+          "
+        >
+          <div class="media-frame" style="height: 250px; margin-bottom: 20px">
+            <img
+              src="https://images.unsplash.com/photo-1529619768328-e37af76c6fe5?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+              alt="Pink flowers"
+            />
+          </div>
+          <h1>SELF CARE</h1>
+          <p style="font-style: italic; font-size: 1.2rem">
+            Because Your Hair Deserves Love
+          </p>
+          <div
+            style="
+              margin-top: 30px;
+              font-size: 0.75rem;
+              letter-spacing: 2px;
+              color: #999;
+            "
+          >
+            TAP TO OPEN ➝
+          </div>
+        </div>
+        <div class="back" onclick="goPrev()">
+          <h2>01. Pantry Power</h2>
+          <div class="media-frame" style="height: 140px">
+            <img
+              src="https://images.unsplash.com/photo-1515543904379-3d757afe72e4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+              alt="Chia seeds"
+            />
+          </div>
+          <p>
+            Your kitchen is your beauty lab. You already own the essentials.
+          </p>
+          <div class="highlight-box">
+            <strong>🥜 Peanut Butter</strong><br />Good fats for glowing skin.
+          </div>
+          <h3>🌻 The Seed Cycle</h3>
+          <ul class="clean-list">
+            <li>
+              <strong>AM: Chia & Flax</strong><br />Omega-3 for hair shine.
+            </li>
+            <li>
+              <strong>PM: Pumpkin & Sunflower</strong><br />Zinc to fight
+              dandruff.
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="paper" id="p2">
+        <div class="front" onclick="goNext()">
+          <h2>02. Skin Ritual</h2>
+          <div class="media-frame" style="height: 120px">
+            <img
+              src="https://images.unsplash.com/photo-1620916297397-a4a5402a3c6c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+              alt="Serum"
+            />
+          </div>
+          <h3>☀️ Morning (Protect)</h3>
+          <ul class="clean-list">
+            <li><strong>Cleanse:</strong> Gentle wash.</li>
+            <li><strong>Treat:</strong> Vitamin C Serum.</li>
+            <li><strong>Protect:</strong> SPF 50 (Crucial!).</li>
+          </ul>
+          <h3>🌙 Night (Correct)</h3>
+          <ul class="clean-list">
+            <li><strong>Cleanse:</strong> Double cleanse.</li>
+            <li><strong>Treat:</strong> Kojic Acid.</li>
+            <li><strong>Hydrate:</strong> Heavy moisturizer.</li>
+          </ul>
+        </div>
+        <div class="back" onclick="goPrev()">
+          <h2>03. The Crown</h2>
+          <div class="media-frame" style="height: 120px">
+            <img
+              src="https://images.unsplash.com/photo-1522337660859-02fbefca4702?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+              alt="Hair"
+            />
+          </div>
+          <h3>🚫 Keratin Rules</h3>
+          <p>NO Salt. NO Hot Water. NO Sulphates.</p>
+          <h3>🗓️ Wash Schedule</h3>
+          <ul class="clean-list">
+            <li><strong>Mon (Off):</strong> Aloe + Tea Tree.</li>
+            <li><strong>Wed Night:</strong> Gentle wash.</li>
+            <li><strong>Sun Night:</strong> Deep conditioning mask.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="paper" id="p3">
+        <div class="front" onclick="goNext()">
+          <h2>04. Diet (Mon-Wed)</h2>
+          <div class="media-frame" style="height: 120px">
+            <img
+              src="https://images.unsplash.com/photo-1517673132405-a56a62b18caf?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+              alt="Oatmeal"
+            />
+          </div>
+          <h3>Monday (Reset)</h3>
+          <p>Oats + PB + Chia. Lunch: Masoor Dal.</p>
+          <h3>Tuesday (Office)</h3>
+          <p>Sprouted Moong Salad. Snack: Pumpkin Seeds.</p>
+          <h3>Wednesday (Glow)</h3>
+          <p>Besan Chilla. Snack: Sunflower Seeds.</p>
+        </div>
+        <div class="back" onclick="goPrev()">
+          <h2>04. Diet (Thu-Sun)</h2>
+          <h3>Thursday</h3>
+          <p>Eggs + Toast. Lunch: Bhindi Fry.</p>
+          <h3>Friday (Skin Focus)</h3>
+          <div class="highlight-box">
+            <strong>Spinach (Palak) Day:</strong><br />High Iron prevents hair
+            fall.
+          </div>
+          <h3>Weekend</h3>
+          <p>Treat: Aloo Paratha. Snack: Fruit bowl.</p>
+        </div>
+      </div>
+
+      <div class="paper" id="p4">
+        <div
+          class="front"
+          onclick="goNext()"
+          style="display: flex; flex-direction: column"
+        >
+          <h2>05. Daily Planner</h2>
+
+          <div style="margin-bottom: 10px">
+            <div class="schedule-row">
+              <div class="time">7:30 AM</div>
+              <div class="task">Lemon Water + Chia</div>
+            </div>
+            <div class="schedule-row">
+              <div class="time">8:00 AM</div>
+              <div class="task">Vit C + SPF</div>
+            </div>
+            <div class="schedule-row">
+              <div class="time">8:30 AM</div>
+              <div class="task">Breakfast (PB + Seeds)</div>
+            </div>
+            <div class="schedule-row">
+              <div class="time">9:30 PM</div>
+              <div class="task">Kojic Acid Routine</div>
+            </div>
+          </div>
+
+          <h3 style="margin: 10px 0 5px 0; font-size: 1rem">
+            ✨ Today's Goals
+          </h3>
+          <p style="font-size: 0.7rem; color: #999; margin-bottom: 5px">
+            Resets at 12 AM
+          </p>
+
+          <div class="todo-wrapper" onclick="event.stopPropagation()">
+            <div class="input-group">
+              <input
+                type="text"
+                id="todoInput"
+                placeholder="Add task..."
+                onkeypress="handleEnter(event)"
+              />
+              <button class="add-btn" onclick="addTodo()">+</button>
+            </div>
+            <ul class="todo-items" id="todoList"></ul>
+          </div>
+        </div>
+
+        <div
+          class="back"
+          onclick="goPrev()"
+          style="
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+          "
+        >
+          <div
+            class="media-frame"
+            style="
+              height: 150px;
+              width: 150px;
+              border-radius: 50%;
+              margin-bottom: 30px;
+            "
+          >
+            <img
+              src="https://images.unsplash.com/photo-1504194921103-f8b80cadd5e4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+              alt="Happy woman"
+            />
+          </div>
+          <h1>THE END</h1>
+          <p style="font-size: 1.2rem">
+            You are capable.<br />You are beautiful.
+          </p>
+          <p style="font-size: 2rem; margin-top: 20px">🌸</p>
+          <p style="font-size: 0.7rem; color: #999">(Tap to close book)</p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // --- BOOK LOGIC ---
+      let currentLocation = 1;
+      let numOfPapers = 4;
+      let maxLocation = numOfPapers + 1;
+
+      function goNext() {
+        if (currentLocation < maxLocation) {
+          switch (currentLocation) {
+            case 1:
+              openBook();
+              document.getElementById("p1").classList.add("flipped");
+              document.getElementById("p1").style.zIndex = 1;
+              break;
+            case 2:
+              document.getElementById("p2").classList.add("flipped");
+              document.getElementById("p2").style.zIndex = 2;
+              break;
+            case 3:
+              document.getElementById("p3").classList.add("flipped");
+              document.getElementById("p3").style.zIndex = 3;
+
+              // SAFETY CHECK: FLIPPING TO TODO PAGE
+              // We run the check here to ensure if the user left the tab open
+              // overnight and then flipped the page, it updates immediately.
+              checkAndResetTodos();
+
+              setTimeout(() => {
+                openPopup();
+              }, 400);
+              break;
+            case 4:
+              document.getElementById("p4").classList.add("flipped");
+              document.getElementById("p4").style.zIndex = 4;
+              closeBook();
+              break;
+          }
+          currentLocation++;
+        }
+      }
+
+      function goPrev() {
+        if (currentLocation > 1) {
+          switch (currentLocation) {
+            case 2:
+              closeBook(true);
+              document.getElementById("p1").classList.remove("flipped");
+              document.getElementById("p1").style.zIndex = 5;
+              break;
+            case 3:
+              document.getElementById("p2").classList.remove("flipped");
+              document.getElementById("p2").style.zIndex = 4;
+              break;
+            case 4:
+              document.getElementById("p3").classList.remove("flipped");
+              document.getElementById("p3").style.zIndex = 3;
+              break;
+            case 5:
+              openBook();
+              document.getElementById("p4").classList.remove("flipped");
+              document.getElementById("p4").style.zIndex = 2;
+              break;
+          }
+          currentLocation--;
+        }
+      }
+
+      function openBook() {
+        document.getElementById("book").style.transform = "translateX(50%)";
+      }
+
+      function closeBook(isAtBeginning) {
+        document.getElementById("book").style.transform = "translateX(0%)";
+      }
+
+      // --- POPUP LOGIC ---
+      function openPopup() {
+        // Optional: Add a check here if you only want it to show once per session
+        document.getElementById("todoPopup").classList.add("active");
+      }
+
+      function closePopup() {
+        document.getElementById("todoPopup").classList.remove("active");
+      }
+
+      // --- TODO LIST LOGIC (24HR / MIDNIGHT RESET) ---
+      const TODO_KEY = "selfcare_todos";
+      const DATE_KEY = "selfcare_last_date";
+
+      // This function checks if the day has changed.
+      // If it has, it clears the list.
+      function checkAndResetTodos() {
+        const today = new Date().toDateString(); // Returns format like "Thu Nov 20 2025"
+        const lastDate = localStorage.getItem(DATE_KEY);
+
+        // If there is no date saved, or the saved date is different from today
+        if (lastDate !== today) {
+          console.log("New Day Detected: Resetting Todos");
+          localStorage.setItem(DATE_KEY, today);
+          localStorage.setItem(TODO_KEY, JSON.stringify([]));
+          renderTodos([]); // Clear the view
+        } else {
+          // It is the same day, load the existing ones
+          const todos = JSON.parse(localStorage.getItem(TODO_KEY) || "[]");
+          renderTodos(todos);
+        }
+      }
+
+      function getTodos() {
+        return JSON.parse(localStorage.getItem(TODO_KEY) || "[]");
+      }
+
+      function saveTodos(todos) {
+        localStorage.setItem(TODO_KEY, JSON.stringify(todos));
+      }
+
+      function renderTodos(todos) {
+        const list = document.getElementById("todoList");
+        list.innerHTML = "";
+        todos.forEach((todo, index) => {
+          const li = document.createElement("li");
+          li.className = `todo-item ${todo.completed ? "completed" : ""}`;
+          li.innerHTML = `
+                <input type="checkbox" ${
+                  todo.completed ? "checked" : ""
+                } onchange="toggleTodo(${index})">
+                <span>${todo.text}</span>
+                <button class="delete-btn" onclick="deleteTodo(${index})">×</button>
+              `;
+          list.appendChild(li);
+        });
+      }
+
+      function addTodo() {
+        const input = document.getElementById("todoInput");
+        const text = input.value.trim();
+        if (!text) return;
+
+        const todos = getTodos();
+        todos.push({ text: text, completed: false });
+        saveTodos(todos);
+        renderTodos(todos);
+        input.value = "";
+      }
+
+      function toggleTodo(index) {
+        const todos = getTodos();
+        todos[index].completed = !todos[index].completed;
+        saveTodos(todos);
+        renderTodos(todos);
+      }
+
+      function deleteTodo(index) {
+        const todos = getTodos();
+        todos.splice(index, 1);
+        saveTodos(todos);
+        renderTodos(todos);
+      }
+
+      function handleEnter(e) {
+        if (e.key === "Enter") addTodo();
+      }
+
+      // Initialize on Page Load
+      checkAndResetTodos();
+    </script>
+  </body>
+</html>
